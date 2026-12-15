@@ -125,16 +125,16 @@
     const savedName = localStorage.getItem("displayName");
 
     if (savedName) {
-      usernameDesktop.textContent = savedName;
-      usernameMobile.textContent = savedName;
+      if (usernameDesktop) usernameDesktop.textContent = savedName;
+      if (usernameMobile) usernameMobile.textContent = savedName;
     }
 
     // Cuando Firebase esté listo, actualiza el nombre
     firebase.auth().onAuthStateChanged(user => {
       if (user) {
         const name = user.displayName || user.email || "Usuario";
-        usernameDesktop.textContent = name;
-        usernameMobile.textContent = name;
+        if (usernameDesktop) usernameDesktop.textContent = name;
+        if (usernameMobile) usernameMobile.textContent = name;
         localStorage.setItem("displayName", name);
       }
     });
@@ -197,14 +197,10 @@
     appId: "1:938316691839:web:db3c90e4fb791a4c6e024a",
     measurementId: "G-V1DM9EDGSV"
   };
-  firebase.initializeApp(popuppedidosConfig);
+  if (!firebase.apps.length) {
+    firebase.initializeApp(popuppedidosConfig);
+  }
   const popuppedidosAuth = firebase.auth();
-
-
-
-<!-- (arriba del archivo mantiene todo igual; solo muestro la zona modificada) -->
-
-  // ... configuración firebase y demás (SIN CAMBIOS) ...
 
   // Botón iniciar sesión
   document.getElementById("popuppedidos-button").addEventListener("click", () => {
@@ -601,7 +597,11 @@
           codigoValidoActual = null;
         } else {
           const data = docSnap.data();
-          if (data.dsc === true || Number(data.dsc) >= 1) {
+          if (data.traspasada === true) {
+            mensajeCodigo.style.color = "#ff4d4d";
+            mensajeCodigo.textContent = "Este código ya no es válido (gorra traspasada).";
+            codigoValidoActual = null;
+          } else if (data.dsc === true || Number(data.dsc) >= 1) {
             mensajeCodigo.style.color = "#ff4d4d";
             mensajeCodigo.textContent = "Este código ya está registrado.";
             codigoValidoActual = null;
@@ -682,7 +682,7 @@
   // Calcular al cargar (por si hay valores precargados)
   calcularTotal();
 
-// --- Autorellenar y validar código si viene desde perfil.html (?descuento=...) ---
+  // --- Autorellenar y validar código si viene desde perfil.html (?descuento=...) ---
   const urlParams = new URLSearchParams(window.location.search);
   const descuentoParam = urlParams.get("descuento");
 
@@ -734,6 +734,9 @@
             throw "El código no existe.";
           }
           const data = doc.data();
+          if (data.traspasada === true) {
+            throw "Este código ya no es válido (gorra traspasada).";
+          }
           if (data.dsc === true || Number(data.dsc) >= 1) {
             throw "Este código ya está registrado.";
           }
@@ -865,33 +868,6 @@ document.querySelectorAll(".paquete-comprar").forEach(btn => {
         }, 20);
     });
 });
-
-
-// CONFIRMAR COMPRA → WHATSAPP
-document.getElementById("btnConfirmarPaquete").onclick = () => {
-
-    const nombre = document.getElementById("paqueteNombre").value;
-    const comentarios = document.getElementById("paqueteComentarios").value;
-
-    const mensaje = `
-*Pedido de Paquete ${paqueteSeleccionado.nombre}*
-Incluye:
-${paqueteSeleccionado.includes}
-
-Nombre: ${nombre}
-Comentarios: ${comentarios}
-
-Total: $${paqueteSeleccionado.precio} MXN
-Anticipo: $${paqueteSeleccionado.precio / 2} MXN
-`;
-
-    window.open(
-        "https://wa.me/526691233019?text=" + encodeURIComponent(mensaje),
-        "_blank"
-    );
-
-    cerrarPopup();
-};
 
 
 // CERRAR POPUP CON ANIMACIÓN
