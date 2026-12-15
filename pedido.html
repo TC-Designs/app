@@ -682,6 +682,15 @@
   // Calcular al cargar (por si hay valores precargados)
   calcularTotal();
 
+// --- Autorellenar y validar código si viene desde perfil.html (?descuento=...) ---
+  const urlParams = new URLSearchParams(window.location.search);
+  const descuentoParam = urlParams.get("descuento");
+
+  if (descuentoParam && inputCodigo) {
+    inputCodigo.value = descuentoParam.trim().toUpperCase().slice(0, 14);
+    inputCodigo.dispatchEvent(new Event("input"));
+  }
+
   // Etiquetas amigables para el mensaje de WhatsApp
   const etiquetas = {
     gorras: "Diseños de gorras",
